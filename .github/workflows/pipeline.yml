@@ -5,6 +5,9 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v6
-            - run: cat hello.txt
-            - run: chmod +x ./scripts/test.sh && ./scripts/test.sh
+            - uses: aws-actions/configure-aws-credentials@v6
+              with:
+                aws-region: ${{ secrets.CDK_DEFAULT_REGION }}
+                role-session-name: build_dev_session
+                role-to-assume: ${{ secrets.AWS_OIDC_IDP_IAM_ROLE_ARN }}    
             - run: chmod +x ./scripts/build_infra.sh && ./scripts/build_infra.sh
