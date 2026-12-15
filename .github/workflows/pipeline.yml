@@ -9,6 +9,11 @@ jobs:
         steps:
             - uses: actions/checkout@v6
             - uses: aws-actions/configure-aws-credentials@v6
+              env:
+                VICTIM_EC2_AMI_ID: ${{ secrets.VICTIM_EC2_AMI_ID }}
+                VICTIM_EC2_INSTANCE_TYPE: ${{ secrets.VICTIM_EC2_INSTANCE_TYPE }}
+                DEFAULT_SECURITY_GROUP_ID: ${{ secrets.DEFAULT_SECURITY_GROUP_ID }}
+                DEFAULT_INTERNET_ACCESS_GROUP: ${{ secrets.DEFAULT_INTERNET_ACCESS_GROUP }}            
               with:
                 aws-region: ${{ secrets.CDK_DEFAULT_REGION }}
                 role-session-name: build_dev_session
