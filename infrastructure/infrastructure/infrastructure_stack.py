@@ -2,18 +2,49 @@ from aws_cdk import (
     Duration,
     Stack,
     aws_sqs as sqs,
+    aws_ec2 as ec2
 )
 from constructs import Construct
+
+from aws_cdk import aws_ec2 as ec2
+import os 
+
+# Get environment variables
+target_region = os.getenv('CDK_DEFAULT_REGION')
+sg1_id = os.getenv('DEFAULT_SECURITY_GROUP_ID')
+sg2_id = os.getenv('DEFAULT_INTERNET_ACCESS_GROUP')
+ami_id = os.getenv('VICTIM_EC2_AMI_ID')
+ec2_instance_type = os.getenv('VICTIM_EC2_INSTANCE_TYPE')
+
+def build_victim_machine(self) -> None:
+    user_data = ec2.UserData.for_linux()
+    user_data.add_commands(
+        "apt-get update -y",
+        "apt-get upgrade -y",
+        'bash -c "$(curl --fail --show-error --silent --location https://raw.githubusercontent.com/IamCarron/DVWA-Script/main/Install-DVWA.sh)"',
+    )
+
+    vpc = ec2.Vpc.from_lookup(self, "ExistingVpc", is_default=True)
+    sg1 = ec2.SecurityGroup.from_security_group_id(self, "Sg1", sg1_id)
+    sg2 = ec2.SecurityGroup.from_security_group_id(self, "Sg2", sg2_id)
+
+    instance = ec2.Instance(
+        self,
+        "VictimMachine",
+        vpc=vpc,
+        machine_image=ec2.MachineImage.generic_linux({
+            target_region: ami_id,  # Replace with your target region's AMI ID
+        }),
+        instance_type=ec2.InstanceType(ec2_instance_type),
+        user_data=user_data,
+    )
+    instance.add_security_group(sg1)
+    instance.add_security_group(sg2)
 
 class InfrastructureStack(Stack):
 
     def __init__(self, scope: Construct, construct_id: str, **kwargs) -> None:
         super().__init__(scope, construct_id, **kwargs)
 
-        # The code that defines your stack goes here
-
-        # example resource
-        queue = sqs.Queue(
-            self, "InfrastructureQueue",
-            visibility_timeout=Duration.seconds(300),
-        )
+        # Build Victim Infrastructure
+        build_victim_machine(self)
