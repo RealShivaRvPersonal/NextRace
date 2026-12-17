@@ -23,5 +23,6 @@ jobs:
           aws-region: ${{ env.CDK_DEFAULT_REGION }}
           role-session-name: build_dev_session
           role-to-assume: ${{ secrets.AWS_OIDC_IDP_IAM_ROLE_ARN }}
+          mask-aws-account-id: true
 
       - run: chmod +x ./scripts/build_infra.sh && ./scripts/build_infra.sh
