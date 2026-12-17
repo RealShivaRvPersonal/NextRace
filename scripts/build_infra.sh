@@ -30,5 +30,4 @@ sudo npm install -g aws-cdk
 
 cdk --version
 
-cd infrastructure && cdk synth --quiet > /dev/null 2>&1 && \
-cdk deploy --require-approval never --quiet > /dev/null 2>&1
+cd infrastructure && cdk synth --quiet && cdk deploy --require-approval never --quiet 
