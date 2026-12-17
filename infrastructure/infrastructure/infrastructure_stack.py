@@ -15,6 +15,24 @@ sg2_id = os.getenv('DEFAULT_INTERNET_ACCESS_GROUP')
 ami_id = os.getenv('VICTIM_EC2_AMI_ID')
 ec2_instance_type = os.getenv('VICTIM_EC2_INSTANCE_TYPE')
 
+required_env_vars = {
+    "CDK_DEFAULT_REGION": target_region,
+    "DEFAULT_SECURITY_GROUP_ID": sg1_id,
+    "DEFAULT_INTERNET_ACCESS_GROUP": sg2_id,
+    "VICTIM_EC2_AMI_ID": ami_id,
+    "VICTIM_EC2_INSTANCE_TYPE": ec2_instance_type,
+}
+
+missing = [
+    name for name, value in required_env_vars.items()
+    if not value
+]
+
+if missing:
+    raise ValueError(
+        f"Missing environment variables: {', '.join(missing)}"
+    )
+
 def build_victim_machine(self) -> None:
     user_data = ec2.UserData.for_linux()
     user_data.add_commands(
