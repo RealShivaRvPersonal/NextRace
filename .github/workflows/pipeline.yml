@@ -1,9 +1,28 @@
 name: ci-cd-pipeline
+
 on: [push]
+
+permissions:
+  id-token: write   # Required for requesting OIDC JWT tokens
+  contents: read    # Required for actions/checkout
+
 jobs:
-    deploy:
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v6
-            - run: cat hello.txt
-            - run: chmod +x ./scripts/test.sh && ./scripts/test.sh
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CDK_DEFAULT_REGION: ${{ secrets.CDK_DEFAULT_REGION }}
+      VICTIM_EC2_AMI_ID: ${{ secrets.VICTIM_EC2_AMI_ID }}
+      VICTIM_EC2_INSTANCE_TYPE: ${{ secrets.VICTIM_EC2_INSTANCE_TYPE }}
+      DEFAULT_SECURITY_GROUP_ID: ${{ secrets.DEFAULT_SECURITY_GROUP_ID }}
+      DEFAULT_INTERNET_ACCESS_GROUP: ${{ secrets.DEFAULT_INTERNET_ACCESS_GROUP }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-region: ${{ env.CDK_DEFAULT_REGION }}
+          role-session-name: build_dev_session
+          role-to-assume: ${{ secrets.AWS_OIDC_IDP_IAM_ROLE_ARN }}
+          mask-aws-account-id: true
+
+      - run: chmod +x ./scripts/build_infra.sh && ./scripts/build_infra.sh
