@@ -1,6 +1,20 @@
-name: ci-cd-pipeline
+name: dev-pipeline
 
-on: [push]
+on:
+  push:
+    branches:
+      - dev
+  workflow_dispatch:
+    inputs:
+      name:
+        description: 'Your name'
+        required: true
+        type: string
+
+      home:
+        description: 'Your location'
+        required: true
+        type: string
 
 permissions:
   id-token: write   # Required for requesting OIDC JWT tokens
@@ -25,4 +39,4 @@ jobs:
           role-to-assume: ${{ secrets.AWS_OIDC_IDP_IAM_ROLE_ARN }}
           mask-aws-account-id: true
 
-      - run: chmod +x ./scripts/build_infra.sh && ./scripts/build_infra.sh
+      - run: chmod +x ./scripts/build_frontend.sh && ./scripts/build_frontend.sh
