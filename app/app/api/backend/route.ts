@@ -6,6 +6,16 @@ import {
     DescribeStacksCommand
 } from "@aws-sdk/client-cloudformation";
 
+const envCheck = {
+  hasAccessKey: Boolean(process.env.AWS_ACCESS_KEY_ID),
+  accessKeyLen: process.env.AWS_ACCESS_KEY_ID?.length ?? 0,
+  accessKeyPrefix: process.env.AWS_ACCESS_KEY_ID?.slice(0, 4) ?? null,
+  hasSessionToken: Boolean(process.env.AWS_SESSION_TOKEN),
+  region: process.env.AWS_REGION,
+  defaultRegion: process.env.AWS_DEFAULT_REGION,
+  execRole: process.env.AWS_EXECUTION_ENV,
+};
+console.log("ENV_CHECK", JSON.stringify(envCheck));
 
 const region = process.env.BACKEND_AWS_REGION;
 
@@ -30,7 +40,8 @@ export async function GET(request: NextRequest) {
 
         // Initialize AWS clients
         const cloudformation = new CloudFormationClient({
-            region: stackRegion
+            region: 
+            
         });
 
         // Retrieve CloudFormation stack
