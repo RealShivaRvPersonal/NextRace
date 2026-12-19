@@ -44,6 +44,14 @@ export async function GET(request: NextRequest) {
             
         });
 
+        const resolvedRegion = await cloudformation.config.region();
+console.log("CloudFormation region:", {
+  stackRegionInput: stackRegion,
+  resolvedRegion,
+  envRegion: process.env.AWS_REGION,
+  defaultRegion: process.env.AWS_DEFAULT_REGION,
+});
+
         // Retrieve CloudFormation stack
         const response = await cloudformation.send(
             new DescribeStacksCommand({
