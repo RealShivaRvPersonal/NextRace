@@ -5,8 +5,8 @@ import {
     DescribeStacksCommand
 } from "@aws-sdk/client-cloudformation";
 
-if(!process.env.AWS_REGION){
-    throw new Error("AWS_REGION environment variable is not set");
+if(!process.env.BACKEND_AWS_REGION){
+    throw new Error("BACKEND_AWS_REGION environment variable is not set");
 }
 
 // Initialize AWS CloudFormation client
