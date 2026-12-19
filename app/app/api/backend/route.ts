@@ -6,21 +6,23 @@ import {
     DescribeStacksCommand
 } from "@aws-sdk/client-cloudformation";
 
-const envCheck = {
-  hasAccessKey: Boolean(process.env.AWS_ACCESS_KEY_ID),
-  accessKeyLen: process.env.AWS_ACCESS_KEY_ID?.length ?? 0,
-  accessKeyPrefix: process.env.AWS_ACCESS_KEY_ID?.slice(0, 4) ?? null,
-  hasSessionToken: Boolean(process.env.AWS_SESSION_TOKEN),
-  region: process.env.AWS_REGION,
-  defaultRegion: process.env.AWS_DEFAULT_REGION,
-  execRole: process.env.AWS_EXECUTION_ENV,
-};
-console.log("ENV_CHECK", JSON.stringify(envCheck));
 
 const region = process.env.BACKEND_AWS_REGION;
 
 if (!region) {
     throw new Error("BACKEND_AWS_REGION environment variable is not set");
+}
+
+const ACCESS_KEY_ID = process.env.NEXTRACE_AMPLIFY_ACCESS_KEY_ID;
+
+if (!ACCESS_KEY_ID) {
+    throw new Error("NEXTRACE_AMPLIFY_ACCESS_KEY_ID environment variable is not set");
+}
+
+const SECRET_ACCESS_KEY = process.env.NEXTRACE_AMPLIFY_SECRET_ACCESS_KEY;
+
+if (!SECRET_ACCESS_KEY) {
+    throw new Error("NEXTRACE_AMPLIFY_SECRET_ACCESS_KEY environment variable is not set");
 }
 
 export async function GET(request: NextRequest) {
@@ -40,25 +42,13 @@ export async function GET(request: NextRequest) {
 
         // Initialize AWS clients
         const cloudformation = new CloudFormationClient({
-            region: stackRegion
-            
+            region: stackRegion as string,
+            credentials: {
+                accessKeyId: ACCESS_KEY_ID as string,
+                secretAccessKey: SECRET_ACCESS_KEY as string
+            }
         });
 
-        const resolvedRegion = await cloudformation.config.region();
-console.log("CloudFormation region:", {
-  stackRegionInput: stackRegion,
-  resolvedRegion,
-  envRegion: process.env.AWS_REGION,
-  defaultRegion: process.env.AWS_DEFAULT_REGION,
-});
-
-const creds = await cloudformation.config.credentials();
-console.log("RESOLVED_CREDS", {
-  prefix: creds.accessKeyId?.slice(0, 6),
-  len: creds.accessKeyId?.length ?? 0,
-  hasSessionToken: Boolean(creds.sessionToken),
-  expiration: creds.expiration,
-});
 
         // Retrieve CloudFormation stack
         const response = await cloudformation.send(
