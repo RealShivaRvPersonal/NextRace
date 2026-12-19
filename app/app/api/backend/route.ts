@@ -10,9 +10,7 @@ if(!process.env.AWS_REGION){
 }
 
 // Initialize AWS CloudFormation client
-const cloudformation = new CloudFormationClient({
-    region: process.env.AWS_REGION 
-});
+
 
 export async function GET(request: NextRequest) {
 
@@ -20,7 +18,11 @@ export async function GET(request: NextRequest) {
 
         // 1. Get stack name from query parameters
         const stackName = request.nextUrl.searchParams.get("stackName");
+        const stackRegion = request.nextUrl.searchParams.get("stackRegion") ?? process.env.AWS_REGION;
 
+        const cloudformation = new CloudFormationClient({
+            region: stackRegion
+        });
         if (!stackName || !stackName.trim()) {
             return NextResponse.json(
                 {
@@ -33,7 +35,7 @@ export async function GET(request: NextRequest) {
 
         // 2. Query CloudFormation
         const command = new DescribeStacksCommand({
-            StackName: stackName.trim()
+            StackName: stackName.trim()           
         });
 
         const response = await cloudformation.send(command);
