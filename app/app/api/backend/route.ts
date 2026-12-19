@@ -1,3 +1,4 @@
+
 import { NextRequest, NextResponse } from "next/server";
 
 import {
@@ -5,42 +6,61 @@ import {
     DescribeStacksCommand
 } from "@aws-sdk/client-cloudformation";
 
-if(!process.env.BACKEND_AWS_REGION){
+import {
+    STSClient,
+    GetCallerIdentityCommand
+} from "@aws-sdk/client-sts";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const region = process.env.BACKEND_AWS_REGION;
+
+if (!region) {
     throw new Error("BACKEND_AWS_REGION environment variable is not set");
 }
 
-// Initialize AWS CloudFormation client
-
-
 export async function GET(request: NextRequest) {
+
+    const stackName = request.nextUrl.searchParams.get("stackName");
+    const stackRegion =
+        request.nextUrl.searchParams.get("stackRegion") || region;
+
+    if (!stackName?.trim()) {
+        return NextResponse.json({
+            success: false,
+            error: "CloudFormation stack name is required"
+        }, { status: 400 });
+    }
 
     try {
 
-        // 1. Get stack name from query parameters
-        const stackName = request.nextUrl.searchParams.get("stackName");
-        const stackRegion = request.nextUrl.searchParams.get("stackRegion") ?? process.env.BACKEND_AWS_REGION;
-
+        // Initialize AWS clients
         const cloudformation = new CloudFormationClient({
             region: stackRegion
         });
-        if (!stackName || !stackName.trim()) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    error: "CloudFormation stack name is required"
-                },
-                { status: 400 }
-            );
-        }
 
-        // 2. Query CloudFormation
-        const command = new DescribeStacksCommand({
-            StackName: stackName.trim()           
+        const sts = new STSClient({
+            region: stackRegion
         });
 
-        const response = await cloudformation.send(command);
+        // Verify the AWS identity
+        const identity = await sts.send(
+            new GetCallerIdentityCommand({})
+        );
 
-        // 3. Check whether stack exists
+        console.log("AWS Identity:", {
+            account: identity.Account,
+            arn: identity.Arn
+        });
+
+        // Retrieve CloudFormation stack
+        const response = await cloudformation.send(
+            new DescribeStacksCommand({
+                StackName: stackName.trim()
+            })
+        );
+
         const stack = response.Stacks?.[0];
 
         if (!stack) {
@@ -54,56 +74,38 @@ export async function GET(request: NextRequest) {
 
         const status = stack.StackStatus;
 
-        // A stack is deployed when it has finished creating or updating.
         const isDeployed =
             status === "CREATE_COMPLETE" ||
             status === "UPDATE_COMPLETE";
 
-        // These statuses mean CloudFormation is still working on the stack.
         const isDeploymentInProgress =
             status === "CREATE_IN_PROGRESS" ||
             status === "UPDATE_IN_PROGRESS" ||
             status === "UPDATE_COMPLETE_CLEANUP_IN_PROGRESS";
 
-        // 5. Return stack information
         return NextResponse.json({
             success: true,
             exists: true,
             deployed: isDeployed,
             inProgress: isDeploymentInProgress,
-            // stack: {
-            //     name: stack.StackName,
-            //     id: stack.StackId,
-            //     status,
-            //     creationTime: stack.CreationTime,
-            //     lastUpdatedTime: stack.LastUpdatedTime
-            // }
+            stack: {
+                name: stack.StackName,
+                status: status
+            }
         });
 
     } catch (error: unknown) {
 
-        // Handle stack not found
-        if (
-            error instanceof Error &&
-            error.name === "ValidationError" &&
-            error.message.toLowerCase().includes("does not exist")
-        ) {
-            return NextResponse.json({
-                success: true,
-                exists: false,
-                deployed: false,
-                message: "CloudFormation stack not found"
-            });
-        }
+        console.error("AWS API error:", error);
 
-        console.error("CloudFormation API error:", error);
-
-        return NextResponse.json(
-            {
-                success: false,
-                error: "Unable to retrieve CloudFormation stack status"
-            },
-            { status: 500 }
-        );
+        return NextResponse.json({
+            success: false,
+            error: error instanceof Error
+                ? error.name
+                : "UnknownError",
+            message: error instanceof Error
+                ? error.message
+                : "Unknown AWS error"
+        }, { status: 500 });
     }
 }
