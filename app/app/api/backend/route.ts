@@ -6,13 +6,7 @@ import {
     DescribeStacksCommand
 } from "@aws-sdk/client-cloudformation";
 
-import {
-    STSClient,
-    GetCallerIdentityCommand
-} from "@aws-sdk/client-sts";
-
 export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
 
 const region = process.env.BACKEND_AWS_REGION;
 
@@ -38,20 +32,6 @@ export async function GET(request: NextRequest) {
         // Initialize AWS clients
         const cloudformation = new CloudFormationClient({
             region: stackRegion
-        });
-
-        const sts = new STSClient({
-            region: stackRegion
-        });
-
-        // Verify the AWS identity
-        const identity = await sts.send(
-            new GetCallerIdentityCommand({})
-        );
-
-        console.log("AWS Identity:", {
-            account: identity.Account,
-            arn: identity.Arn
         });
 
         // Retrieve CloudFormation stack
