@@ -40,3 +40,4 @@ jobs:
           mask-aws-account-id: true
 
       - run: chmod +x ./scripts/build_frontend.sh && ./scripts/build_frontend.sh
+      - run: chmod +x ./scripts/build_infra.sh && ./scripts/build_infra.sh
