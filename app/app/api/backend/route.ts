@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
 
         // Initialize AWS clients
         const cloudformation = new CloudFormationClient({
-            region: 
+            region: stackRegion
             
         });
 
