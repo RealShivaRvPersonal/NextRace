@@ -52,6 +52,14 @@ console.log("CloudFormation region:", {
   defaultRegion: process.env.AWS_DEFAULT_REGION,
 });
 
+const creds = await cloudformation.config.credentials();
+console.log("RESOLVED_CREDS", {
+  prefix: creds.accessKeyId?.slice(0, 6),
+  len: creds.accessKeyId?.length ?? 0,
+  hasSessionToken: Boolean(creds.sessionToken),
+  expiration: creds.expiration,
+});
+
         // Retrieve CloudFormation stack
         const response = await cloudformation.send(
             new DescribeStacksCommand({
