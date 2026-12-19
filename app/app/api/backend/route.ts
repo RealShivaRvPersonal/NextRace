@@ -6,7 +6,6 @@ import {
     DescribeStacksCommand
 } from "@aws-sdk/client-cloudformation";
 
-export const runtime = "nodejs";
 
 const region = process.env.BACKEND_AWS_REGION;
 
