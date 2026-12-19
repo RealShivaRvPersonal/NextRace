@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
 
         // 1. Get stack name from query parameters
         const stackName = request.nextUrl.searchParams.get("stackName");
-        const stackRegion = request.nextUrl.searchParams.get("stackRegion") ?? process.env.AWS_REGION;
+        const stackRegion = request.nextUrl.searchParams.get("stackRegion") ?? process.env.BACKEND_AWS_REGION;
 
         const cloudformation = new CloudFormationClient({
             region: stackRegion
