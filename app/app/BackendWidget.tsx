@@ -7,7 +7,7 @@ const BackendWidget = () => {
 
       const triggerGithubWorkflow = async () => {
         console.log("Triggering GitHub workflow...");
-        const response = await fetch("/api/github", {
+        const response = await fetch("/api/backend/build", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
