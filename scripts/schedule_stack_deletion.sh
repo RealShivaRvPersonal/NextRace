@@ -54,6 +54,28 @@ EOF
 # 2. Create IAM execution role
 # -----------------------------------------
 
+# Check if the role already exists, and if so, delete it first
+if $(aws iam get-role --role-name $ROLE_NAME); then
+    # 1. Remove the role from any EC2 Instance Profiles
+    for PROFILE in $(aws iam list-instance-profiles-for-role --role-name "$ROLE_NAME" --query "InstanceProfiles[].InstanceProfileName" --output text); do
+        aws iam remove-role-from-instance-profile --instance-profile-name "$PROFILE" --role-name "$ROLE_NAME"
+    done
+
+    # 2. Detach all AWS-managed and Customer-managed policies
+    for POLICY_ARN in $(aws iam list-attached-role-policies --role-name "$ROLE_NAME" --query "AttachedPolicies[].PolicyArn" --output text); do
+        aws iam detach-role-policy --role-name "$ROLE_NAME" --policy-arn "$POLICY_ARN"
+    done
+
+    # 3. Delete all inline policies embedded in the role
+    for POLICY_NAME in $(aws iam list-role-policies --role-name "$ROLE_NAME" --query "PolicyNames[]" --output text); do
+        aws iam delete-role-policy --role-name "$ROLE_NAME" --policy-name "$POLICY_NAME"
+    done
+
+    # 4. Delete the IAM role
+    aws iam delete-role --role-name "$ROLE_NAME"
+fi
+
+# 5. Recreate Role with the trust policy
 aws iam create-role \
     --role-name "$ROLE_NAME" \
     --assume-role-policy-document file://trust-policy.json \
