@@ -56,5 +56,5 @@ jobs:
           role-to-assume: ${{ secrets.AWS_OIDC_IDP_IAM_ROLE_ARN }}
           mask-aws-account-id: true
 
-      - run: chmod +x ./scripts/schedule_stack_deletion.sh && ./scripts/schedule_stack_deletion
+      - run: chmod +x ./scripts/schedule_stack_deletion.sh && ./scripts/schedule_stack_deletion.sh
   
