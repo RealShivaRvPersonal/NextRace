@@ -41,7 +41,7 @@ jobs:
 
       - run: chmod +x ./scripts/build_infra.sh && ./scripts/build_infra.sh
 
-  self-destruction:
+  self-destruction-setup:
     runs-on: ubuntu-latest
     needs: [deploy]
     env:

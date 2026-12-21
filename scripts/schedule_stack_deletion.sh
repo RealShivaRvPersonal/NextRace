@@ -12,7 +12,7 @@ STACK_NAME=$CDK_STACK_NAME
 
 SCHEDULE_NAME="auto-delete-infrastructure-stack"
 
-ROLE_NAME="EventBridgeCloudFormationDeleteRole"
+ROLE_NAME="InfrastructureEventBridgeCloudFormationDeleteRole"
 
 ACCOUNT_ID=$(aws sts get-caller-identity \
     --query Account \
