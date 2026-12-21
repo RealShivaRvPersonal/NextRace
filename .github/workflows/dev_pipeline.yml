@@ -1,9 +1,9 @@
-name: infra-pipeline
+name: dev-pipeline
 
 on:
   push:
     branches:
-      - infra-dev
+      - dev
   workflow_dispatch:
     inputs:
       name:
@@ -39,4 +39,5 @@ jobs:
           role-to-assume: ${{ secrets.AWS_OIDC_IDP_IAM_ROLE_ARN }}
           mask-aws-account-id: true
 
-      - run: chmod +x ./scripts/build_infra.sh && ./scripts/build_infra.sh  
+      - run: chmod +x ./scripts/build_frontend.sh && ./scripts/build_frontend.sh
+      - run: chmod +x ./scripts/build_infra.sh && ./scripts/build_infra.sh
