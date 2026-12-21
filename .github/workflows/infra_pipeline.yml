@@ -39,23 +39,4 @@ jobs:
           role-to-assume: ${{ secrets.AWS_OIDC_IDP_IAM_ROLE_ARN }}
           mask-aws-account-id: true
 
-      - run: chmod +x ./scripts/build_infra.sh && ./scripts/build_infra.sh
-
-  self-destruction-setup:
-    runs-on: ubuntu-latest
-    needs: [deploy]
-    env:
-      CDK_AWS_REGION: ${{ secrets.CDK_DEFAULT_REGION }}
-      CDK_STACK_NAME: ${{ secrets.STACK_NAME }}
-      ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
-    steps:
-      - uses: actions/checkout@v6
-      - uses: aws-actions/configure-aws-credentials@v6
-        with:
-          aws-region: ${{ secrets.CDK_DEFAULT_REGION }}
-          role-session-name: build_dev_session
-          role-to-assume: ${{ secrets.AWS_OIDC_IDP_IAM_ROLE_ARN }}
-          mask-aws-account-id: true
-
-      - run: chmod +x ./scripts/schedule_stack_deletion.sh && ./scripts/schedule_stack_deletion.sh
-  
+      - run: chmod +x ./scripts/build_infra.sh && ./scripts/build_infra.sh  
