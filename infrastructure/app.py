@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
-from infrastructure.infrastructure_stack import InfrastructureStack
-from dotenv import load_dotenv
-import aws_cdk as cdk
 import os
 
+import aws_cdk as cdk
 
-if os.getenv('PYENV') == 'DEV':
-    load_dotenv()
+from infrastructure.infrastructure_stack import InfrastructureStack
+
 
 app = cdk.App()
 InfrastructureStack(app, "InfrastructureStack",

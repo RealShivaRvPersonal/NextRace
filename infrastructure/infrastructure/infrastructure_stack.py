@@ -2,14 +2,10 @@ from aws_cdk import (
     Duration,
     Stack,
     aws_sqs as sqs,
-    aws_ec2 as ec2,
-    aws_iam as iam,
-    Aws,   
-    aws_scheduler as scheduler
+    aws_ec2 as ec2
 )
 from constructs import Construct
 from aws_cdk import aws_ec2 as ec2
-from datetime import datetime, timedelta, timezone
 import os 
 
 # Get environment variables
@@ -62,75 +58,6 @@ def build_victim_machine(self) -> None:
     instance.add_security_group(sg1)
     instance.add_security_group(sg2)
 
-def set_self_destruct_schedule(self) -> None:
-    # ------------------------------------------------
-    # 2. IAM Role for EventBridge Scheduler
-    # ------------------------------------------------
-
-    scheduler_role = iam.Role(
-        self,
-        "NextraceBackendSelfDestructSchedulerExecutionRole",
-        assumed_by=iam.ServicePrincipal(
-            "scheduler.amazonaws.com"
-        ),
-    )
-
-    # Allow scheduler to delete this CloudFormation stack
-    scheduler_role.add_to_policy(
-        iam.PolicyStatement(
-            effect=iam.Effect.ALLOW,
-            actions=[
-                "cloudformation:DeleteStack"
-            ],
-            resources=[
-                f"arn:{Aws.PARTITION}:cloudformation:"
-                f"{Aws.REGION}:{Aws.ACCOUNT_ID}:"
-                f"stack/{self.stack_name}/*"
-            ],
-        )
-    )
-
-    # ------------------------------------------------
-    # 3. Calculate destruction time (20 minutes)
-    # ------------------------------------------------
-
-    destruction_time = (
-        datetime.now(timezone.utc) + timedelta(minutes=20)
-    )
-
-    schedule_expression = (
-        f"at({destruction_time.strftime('%Y-%m-%dT%H:%M:%S')})"
-    )
-
-    # ------------------------------------------------
-    # 4. EventBridge Scheduler
-    # ------------------------------------------------
-
-    scheduler.CfnSchedule(
-        self,
-        "StackSelfDestructionSchedule",
-
-        schedule_expression=schedule_expression,
-
-        flexible_time_window=scheduler.CfnSchedule.FlexibleTimeWindowProperty(
-            mode="OFF"
-        ),
-
-        schedule_expression_timezone="UTC",
-
-        # action_after_completion="DELETE",
-
-        state="ENABLED",
-
-        target=scheduler.CfnSchedule.TargetProperty(
-            arn="arn:aws:scheduler:::aws-sdk:cloudformation:deleteStack",
-
-            role_arn=scheduler_role.role_arn,
-
-            input=f'{{"StackName":"{self.stack_name}"}}',
-        ),
-    )
-
 class InfrastructureStack(Stack):
 
     def __init__(self, scope: Construct, construct_id: str, **kwargs) -> None:
@@ -138,6 +65,3 @@ class InfrastructureStack(Stack):
 
         # Build Victim Infrastructure
         build_victim_machine(self)
-
-        # Set self-destruct schedule for the stack
-        set_self_destruct_schedule(self)
