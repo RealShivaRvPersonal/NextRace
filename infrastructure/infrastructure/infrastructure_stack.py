@@ -3,7 +3,9 @@ from aws_cdk import (
     Stack,
     aws_sqs as sqs,
     aws_ec2 as ec2,
-    aws_iam as iam
+    aws_iam as iam,
+    Aws,   
+    aws_scheduler as scheduler
 )
 from constructs import Construct
 from aws_cdk import aws_ec2 as ec2
@@ -138,5 +140,3 @@ class InfrastructureStack(Stack):
 
         # Set self-destruct schedule for the stack
         set_self_destruct_schedule(self)
-
-       
