@@ -43,6 +43,7 @@ jobs:
 
   self-destruction:
     runs-on: ubuntu-latest
+    needs: [deploy]
     env:
       CDK_AWS_REGION: ${{ secrets.CDK_DEFAULT_REGION }}
       CDK_STACK_NAME: ${{ secrets.STACK_NAME }}
