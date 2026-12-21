@@ -9,6 +9,7 @@ from aws_cdk import (
 )
 from constructs import Construct
 from aws_cdk import aws_ec2 as ec2
+from datetime import datetime, timedelta, timezone
 import os 
 
 # Get environment variables
