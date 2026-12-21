@@ -2,7 +2,8 @@ from aws_cdk import (
     Duration,
     Stack,
     aws_sqs as sqs,
-    aws_ec2 as ec2
+    aws_ec2 as ec2,
+    aws_iam as iam
 )
 from constructs import Construct
 from aws_cdk import aws_ec2 as ec2
