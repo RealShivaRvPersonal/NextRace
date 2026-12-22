@@ -1,9 +1,9 @@
-name: dev-pipeline
+name: infra-pipeline
 
 on:
   push:
     branches:
-      - dev
+      - infra-dev
   workflow_dispatch:
     inputs:
       name:
