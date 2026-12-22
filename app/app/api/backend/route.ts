@@ -29,8 +29,7 @@ if (!SECRET_ACCESS_KEY) {
 export async function GET(request: NextRequest) {
 
     const stackName = "InfrastructureStack";
-    const stackRegion =
-        request.nextUrl.searchParams.get("stackRegion") || region;
+    const stackRegion = process.env.BACKEND_AWS_REGION;
 
     if (!stackName?.trim()) {
         return NextResponse.json({
