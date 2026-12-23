@@ -1,9 +1,9 @@
 #!/bin/bash
-$dvwa_install_script = "https://raw.githubusercontent.com/IamCarron/DVWA-Script/main/Install-DVWA.sh"
+$dvwa_install_script="https://raw.githubusercontent.com/IamCarron/DVWA-Script/main/Install-DVWA.sh"
 
-$dvwa_source_path = "/var/www/html/DVWA/*"
+$dvwa_source_path="/var/www/html/DVWA/*"
 
-$dvwa_target_path = "/var/www/html/"
+$dvwa_target_path="/var/www/html/"
 
 apt-get update -y
 
