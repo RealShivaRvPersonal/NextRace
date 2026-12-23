@@ -39,11 +39,13 @@ if missing:
 
 def build_victim_machine(self) -> None:
     user_data = ec2.UserData.for_linux()
-    user_data.add_commands(
-        "apt-get update -y",
-        "apt-get upgrade -y",
-        'bash -c "$(curl --fail --show-error --silent --location https://raw.githubusercontent.com/IamCarron/DVWA-Script/main/Install-DVWA.sh)"',
-    )
+
+    # 1. Read the shell script file
+    with open("scripts/dvwa_user_data.sh", "r", encoding="utf-8") as file:
+      user_data_script = file.read()
+
+    # 2. Create the UserData object
+    user_data = ec2.UserData.custom(user_data_script)
 
     vpc = ec2.Vpc.from_lookup(self, "ExistingVpc", is_default=True)
     sg1 = ec2.SecurityGroup.from_security_group_id(self, "Sg1", sg1_id)
