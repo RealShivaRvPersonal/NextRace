@@ -16,4 +16,4 @@ bash -c "$(curl --fail --show-error --silent --location $dvwa_install_script)"
 
 mv $dvwa_source_path $dvwa_target_path
 
-cd $target_path && mv index.html index_old.html
+cd $dvwa_target_path && mv index.html index_old.html
