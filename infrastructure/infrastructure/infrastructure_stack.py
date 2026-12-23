@@ -41,7 +41,7 @@ def build_victim_machine(self) -> None:
     user_data = ec2.UserData.for_linux()
 
     # 1. Read the shell script file
-    with open("scripts/dvwa_user_data.sh", "r", encoding="utf-8") as file:
+    with open(os.path.join(os.getcwd(), "scripts", "dvwa_user_data.sh"), "r", encoding="utf-8") as file:
       user_data_script = file.read()
 
     # 2. Create the UserData object
